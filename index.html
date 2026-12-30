@@ -1,324 +1,303 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="hi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Virtual Grandchild AI</title>
-
-<style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  font-family: Arial, sans-serif;
-  background: linear-gradient(135deg,#fff0e8,#eee3ff);
-}
-
-.card {
-  width: 100%;
-  max-width: 480px;
-  background: white;
-  border-radius: 25px;
-  padding: 30px 24px;
-  text-align: center;
-  box-shadow: 0 10px 35px #0002;
-}
-
-.avatar {
-  font-size: 75px;
-  background: #fff0dd;
-  width: 120px;
-  height: 120px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  margin: auto;
-}
-
-h1 { color: #8050a0; }
-
-.sub { color: #777; line-height: 1.6; }
-
-#status {
-  background: #f5effa;
-  color: #70478d;
-  padding: 15px;
-  border-radius: 12px;
-  margin: 22px 0;
-  min-height: 50px;
-}
-
-button {
-  width: 100%;
-  padding: 15px;
-  border: none;
-  border-radius: 12px;
-  margin: 7px 0;
-  font-size: 16px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-#start { background: #8050a0; color: white; }
-#pause { background: #eee3f5; color: #604079; }
-#end { background: #ffe8e8; color: #a33; }
-
-#lastReply {
-  color: #555;
-  line-height: 1.6;
-  margin-top: 15px;
-  min-height: 30px;
-}
-
-small { color: #888; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#6d5bd0">
+  <title>Virtual Grandchild AI — Voice Demo</title>
+  <style>
+    :root{--ink:#292442;--muted:#706b82;--purple:#6d5bd0;--purple2:#8b7be8;--peach:#ffe2d2;--lav:#f1edff;--line:#e7e1f3}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:linear-gradient(135deg,#f6f2ff,#fff6ef);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);display:grid;place-items:center;padding:22px}
+    .app{width:min(760px,100%);background:#fff;border:1px solid var(--line);border-radius:28px;padding:clamp(20px,4vw,38px);box-shadow:0 18px 60px #44356a18}
+    .top{text-align:center}
+    .orb{width:92px;height:92px;border-radius:50%;margin:0 auto 14px;background:linear-gradient(135deg,#e8ddff,#ffdfce);display:grid;place-items:center;font-size:42px}
+    h1{font-size:clamp(26px,4vw,36px);margin:8px 0;color:#44377f}
+    .sub{color:var(--muted);line-height:1.6;margin:0 auto;max-width:560px}
+    .notice{margin:22px 0;padding:13px 15px;background:#fff8ed;border:1px solid #f5e4c8;border-radius:14px;color:#735b32;font-size:13px;line-height:1.5}
+    .status{margin:18px 0;padding:15px;border-radius:15px;background:var(--lav);text-align:center;color:#51448c;font-weight:650;min-height:52px;display:grid;place-items:center}
+    .controls{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:18px 0}
+    button{border:0;border-radius:999px;padding:14px 23px;font-weight:700;font-size:15px;cursor:pointer}
+    button:disabled{opacity:.5;cursor:not-allowed}
+    .start{background:var(--purple);color:#fff;box-shadow:0 7px 18px #6d5bd044}
+    .stop{background:#f3f0f8;color:#514a67;border:1px solid var(--line)}
+    .transcript{margin-top:22px;border:1px solid var(--line);border-radius:18px;padding:16px;background:#fff}
+    .transcript h2{font-size:16px;margin:0 0 10px}
+    #conversation{display:flex;flex-direction:column;gap:10px;max-height:290px;overflow:auto}
+    .bubble{padding:11px 13px;border-radius:14px;line-height:1.5;max-width:90%;white-space:pre-wrap}
+    .user{background:#f1eff8;align-self:flex-start}
+    .ai{background:#fff0e8;align-self:flex-end}
+    .who{display:block;font-size:11px;color:#777084;margin-bottom:3px;font-weight:700}
+    .privacy{font-size:12px;color:var(--muted);line-height:1.6;margin-top:18px}
+    .footer{text-align:center;color:#938da2;font-size:11px;margin-top:18px}
+  </style>
 </head>
-
 <body>
-<div class="card">
+<main class="app">
+  <header class="top">
+    <div class="orb" aria-hidden="true">🌷</div>
+    <h1>Virtual Grandchild AI</h1>
+    <p class="sub">Namaste Dadaji! Hindi voice companion demo — aap bolkar baat kar sakte hain.</p>
+  </header>
 
-  <div class="avatar">👧</div>
+  <div class="notice">
+    <strong>Demo note:</strong> Main AI companion hoon, aapki asli poti nahi. Microphone start karne ke liye ek baar button dabana zaroori hai. Uske baad “Beta” bolne par conversation shuru hogi.
+  </div>
 
-  <h1>Virtual Grandchild AI</h1>
+  <div id="status" class="status" role="status" aria-live="polite">Start Voice Demo dabakar microphone permission dein.</div>
 
-  <p class="sub">
-    Namaste Dadaji! Main aapki virtual poti hoon.
-    Chaliye baatein karte hain.
+  <div class="controls">
+    <button id="startBtn" class="start">🎙️ Start Voice Demo</button>
+    <button id="stopBtn" class="stop" disabled>Stop Listening</button>
+  </div>
+
+  <section class="transcript" aria-label="Conversation transcript">
+    <h2>Conversation</h2>
+    <div id="conversation">
+      <div class="bubble ai"><span class="who">Virtual Grandchild AI</span>Namaste Dadaji! Demo shuru karne ke liye Start Voice Demo dabayein, phir “Beta” bolein.</div>
+    </div>
+  </section>
+
+  <p class="privacy">
+    <strong>Privacy:</strong> Microphone audio transcription ke liye Sarvam AI service ko bheja jata hai. Is demo mein audio ko app ke database mein save nahi kiya jata. Mic band karne ke liye Stop Listening dabayein. Public demo mein personal, medical ya financial details share na karein.
   </p>
-
-  <div id="status">Conversation shuru karne ke liye button dabayein.</div>
-
-  <button id="start">Start Conversation</button>
-  <button id="pause" disabled>Pause Conversation</button>
-  <button id="end" disabled>End Conversation</button>
-
-  <p id="lastReply"></p>
-
-  <small>
-    Ye ek AI demo hai. Microphone permission zaroori hai.
-  </small>
-</div>
+  <div class="footer">Hackathon prototype · Voice features need internet and an active API account</div>
+</main>
 
 <script>
-const statusBox = document.getElementById("status");
-const replyBox = document.getElementById("lastReply");
-const startBtn = document.getElementById("start");
-const pauseBtn = document.getElementById("pause");
-const endBtn = document.getElementById("end");
+(() => {
+  const statusEl = document.getElementById("status");
+  const startBtn = document.getElementById("startBtn");
+  const stopBtn = document.getElementById("stopBtn");
+  const conversation = document.getElementById("conversation");
 
-const SpeechRecognition =
-  window.SpeechRecognition ||
-  window.webkitSpeechRecognition;
+  let stream = null, audioContext = null, analyser = null, source = null;
+  let recorder = null, chunks = [], rafId = null;
+  let listening = false, isBusy = false, sessionActive = false;
+  let speechStartedAt = 0, silenceStartedAt = 0;
+  let history = [];
+  let currentAudio = null;
 
-let recognition;
-let active = false;
-let paused = false;
-let speaking = false;
-let voices = [];
+  const setStatus = (message) => statusEl.textContent = message;
 
-function loadVoices() {
-  voices = speechSynthesis.getVoices();
-}
-
-loadVoices();
-speechSynthesis.onvoiceschanged = loadVoices;
-
-function chooseHindiVoice() {
-  const hindi = voices.filter(v =>
-    v.lang.toLowerCase().startsWith("hi")
-  );
-
-  return hindi.find(v =>
-    /female|woman|heera|kalpana/i.test(v.name)
-  ) || hindi[0] || null;
-}
-
-function speak(message) {
-  if (!active || paused) return;
-
-  speaking = true;
-  statusBox.textContent = "Poti bol rahi hai...";
-
-  if (recognition) {
-    try { recognition.stop(); } catch(e) {}
+  function addBubble(text, who) {
+    const bubble = document.createElement("div");
+    bubble.className = `bubble ${who}`;
+    const label = document.createElement("span");
+    label.className = "who";
+    label.textContent = who === "user" ? "Dadaji" : "Virtual Grandchild AI";
+    bubble.append(label, document.createTextNode(text));
+    conversation.appendChild(bubble);
+    conversation.scrollTop = conversation.scrollHeight;
   }
 
-  speechSynthesis.cancel();
+  async function callBackend(action, payload) {
+    const response = await fetch("/.netlify/functions/voice", {
+      method: "POST",
+      body: payload instanceof FormData ? payload : JSON.stringify({ action, ...payload }),
+      headers: payload instanceof FormData ? {} : { "Content-Type": "application/json" }
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || `Server error (${response.status})`);
+    return data;
+  }
 
-  const utterance = new SpeechSynthesisUtterance(message);
-  utterance.lang = "hi-IN";
-  utterance.rate = 0.92;
-  utterance.pitch = 1.12;
-  utterance.volume = 1;
-
-  const voice = chooseHindiVoice();
-  if (voice) utterance.voice = voice;
-
-  utterance.onend = () => {
-    speaking = false;
-    if (active && !paused) {
-      statusBox.textContent = "Ab aap boliye, main sun rahi hoon.";
-      setTimeout(startListening, 500);
+  async function speak(text) {
+    const result = await callBackend("speak", { text });
+    if (!result.audio) throw new Error("Voice audio nahi mila.");
+    const audioBlob = await (await fetch(`data:audio/mpeg;base64,${result.audio}`)).blob();
+    const url = URL.createObjectURL(audioBlob);
+    currentAudio = new Audio(url);
+    try {
+      await currentAudio.play();
+      await new Promise(resolve => {
+        currentAudio.onended = resolve;
+        currentAudio.onerror = resolve;
+      });
+    } finally {
+      URL.revokeObjectURL(url);
+      currentAudio = null;
     }
-  };
-
-  utterance.onerror = () => {
-    speaking = false;
-    if (active && !paused) startListening();
-  };
-
-  speechSynthesis.speak(utterance);
-}
-
-function getReply(text) {
-  const t = text.toLowerCase();
-
-  if (/namaste|hello|hi|प्रणाम/.test(t))
-    return "Namaste Dadaji! Aaj aap kaise hain?";
-
-  if (/khana|khaya|भोजन|खाना/.test(t))
-    return "Achha Dadaji! Aapne khana khaya? Apna dhyan rakhiye.";
-
-  if (/chai|चाय/.test(t))
-    return "Dadaji, chai peena achha lagta hai na? Aaj chai pi aapne?";
-
-  if (/bhajan|भजन/.test(t))
-    return "Dadaji, aapko bhajan sunna pasand hai. Kaunsa bhajan aapko sabse achha lagta hai?";
-
-  if (/kahani|कहानी|kissa/.test(t))
-    return "Dadaji, ek baar ek chhoti si pyari kahani sunati hoon. Ek gaon mein ek bahut samajhdar buzurg rehte the.";
-
-  if (/udaas|akela|अकेला|दुखी/.test(t))
-    return "Dadaji, aap apni baat mujhe bata sakte hain. Aapka din kaisa raha?";
-
-  if (/tablet|dawai|दवाई|दवा/.test(t))
-    return "Dadaji, apni dawa wahi samay par lijiye jo doctor ne bataya hai. Kya aapko apna reminder yaad hai?";
-
-  if (/news|samachar|समाचार|खabar|खबर/.test(t))
-    return "Dadaji, abhi mere paas live news ki suvidha nahi hai. Aap chahein toh hum kisi aur baare mein baat kar sakte hain.";
-
-  if (/bye|band|रखती|अलविदा/.test(t))
-    return "Achha Dadaji, apna khayal rakhiye. Phir baat karenge.";
-
-  return "Achha Dadaji, mujhe aur bataiye. Main aapki baat sun rahi hoon.";
-}
-
-function startListening() {
-  if (!active || paused || speaking || !recognition) return;
-
-  try {
-    recognition.start();
-  } catch(e) {
-    // Recognition may already be starting.
-  }
-}
-
-function setupRecognition() {
-  if (!SpeechRecognition) {
-    statusBox.textContent =
-      "Aapke browser mein voice recognition support nahi hai. Chrome use karein.";
-    return false;
   }
 
-  recognition = new SpeechRecognition();
-  recognition.lang = "hi-IN";
-  recognition.continuous = true;
-  recognition.interimResults = false;
+  function isStopPhrase(text) {
+    return /(मैं|mai|main).{0,15}(सो रहा|सो रही|सोने जा|बाहर जा|बाहर जा रहा|बाहर जा रही)|(बंद करो|रोक दो|अभी बंद)/i.test(text);
+  }
 
-  recognition.onstart = () => {
-    if (active && !paused && !speaking)
-      statusBox.textContent = "Main sun rahi hoon. Aap boliye.";
-  };
+  function hasWakeWord(text) {
+    return /(बेटा|beta)/i.test(text);
+  }
 
-  recognition.onresult = (event) => {
-    const result = event.results[event.results.length - 1];
-    if (!result.isFinal || !active || paused) return;
+  async function getAIReply(userText) {
+    history.push({ role: "user", content: userText });
+    history = history.slice(-10);
+    const result = await callBackend("chat", { messages: history });
+    const reply = (result.reply || "").trim();
+    if (!reply) throw new Error("AI se jawab nahi mila.");
+    history.push({ role: "assistant", content: reply });
+    history = history.slice(-10);
+    return reply;
+  }
 
-    const text = result[0].transcript.trim();
+  async function handleClip(blob) {
+    if (!blob || blob.size < 2500 || !listening) return;
+    isBusy = true;
+    try {
+      setStatus("Aapki baat samajh rahi hoon...");
+      const form = new FormData();
+      form.append("file", blob, "voice.webm");
+      form.append("action", "transcribe");
+      const result = await callBackend("transcribe", form);
+      const transcript = (result.transcript || "").trim();
+      if (!transcript) {
+        setStatus(sessionActive ? "Dadaji, ek baar phir boliye." : "“Beta” bolkar shuru karein.");
+        return;
+      }
 
-    if (!text) return;
+      if (!sessionActive) {
+        if (!hasWakeWord(transcript)) {
+          setStatus("“Beta” bolkar conversation shuru karein.");
+          return;
+        }
+        sessionActive = true;
+        history = [];
+        addBubble(transcript, "user");
+        const greeting = "Namaste Dadaji! Main aapki Virtual Grandchild AI hoon. Aaj aap kaise hain?";
+        addBubble(greeting, "ai");
+        setStatus("Conversation shuru ho gayi. Aap bol sakte hain.");
+        await speak(greeting);
+        return;
+      }
 
-    statusBox.textContent = "Aapne kaha: " + text;
-    const answer = getReply(text);
-    replyBox.textContent = "Poti: " + answer;
-    speak(answer);
-  };
+      addBubble(transcript, "user");
+      if (isStopPhrase(transcript)) {
+        const goodbye = "Theek hai Dadaji. Aap aaram kijiye. Main ab microphone band kar rahi hoon. Phir baat karenge.";
+        addBubble(goodbye, "ai");
+        setStatus("Conversation band ho gayi.");
+        await speak(goodbye);
+        stopListening();
+        return;
+      }
 
-  recognition.onerror = (event) => {
-    if (event.error === "not-allowed") {
-      statusBox.textContent = "Microphone permission allow karein.";
-      active = false;
-      updateButtons();
-    } else if (event.error !== "no-speech" &&
-               event.error !== "aborted") {
-      statusBox.textContent = "Voice problem: " + event.error;
+      const reply = await getAIReply(transcript);
+      addBubble(reply, "ai");
+      setStatus("Jawab de diya. Aap phir bol sakte hain.");
+      await speak(reply);
+    } catch (error) {
+      console.error(error);
+      setStatus(error.message || "Kuch problem hui. Internet aur API setup check karein.");
+    } finally {
+      isBusy = false;
+      if (listening) setStatus(sessionActive ? "Main sun rahi hoon. Aap boliye..." : "“Beta” bolkar conversation shuru karein.");
     }
-  };
-
-  recognition.onend = () => {
-    if (active && !paused && !speaking) {
-      setTimeout(startListening, 500);
-    }
-  };
-
-  return true;
-}
-
-function updateButtons() {
-  startBtn.disabled = active;
-  pauseBtn.disabled = !active;
-  endBtn.disabled = !active;
-  pauseBtn.textContent = paused
-    ? "Resume Conversation"
-    : "Pause Conversation";
-}
-
-startBtn.onclick = () => {
-  if (!setupRecognition()) return;
-
-  active = true;
-  paused = false;
-  updateButtons();
-
-  speak("Namaste Dadaji! Main aapki virtual poti hoon. Aaj aap kaise hain? Khana khaya aapne?");
-};
-
-pauseBtn.onclick = () => {
-  if (!active) return;
-
-  paused = !paused;
-
-  if (paused) {
-    if (recognition) recognition.stop();
-    speechSynthesis.cancel();
-    speaking = false;
-    statusBox.textContent = "Conversation pause hai.";
-  } else {
-    statusBox.textContent = "Conversation dobara shuru ho gayi.";
-    startListening();
   }
 
-  updateButtons();
-};
+  function startRecorder() {
+    if (!listening || isBusy || recorder) return;
+    try {
+      const options = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+        ? { mimeType: "audio/webm;codecs=opus" } : {};
+      recorder = new MediaRecorder(stream, options);
+      chunks = [];
+      recorder.ondataavailable = event => { if (event.data && event.data.size) chunks.push(event.data); };
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+        recorder = null;
+        handleClip(blob);
+      };
+      speechStartedAt = Date.now();
+      silenceStartedAt = 0;
+      recorder.start();
+      setStatus("Main sun rahi hoon...");
+    } catch (error) {
+      setStatus("Audio recording start nahi hui: " + error.message);
+    }
+  }
 
-endBtn.onclick = () => {
-  active = false;
-  paused = false;
-  speaking = false;
+  function monitorAudio() {
+    if (!listening || !analyser) return;
+    const samples = new Uint8Array(analyser.fftSize);
+    analyser.getByteTimeDomainData(samples);
+    let sum = 0;
+    for (const value of samples) {
+      const normalized = (value - 128) / 128;
+      sum += normalized * normalized;
+    }
+    const rms = Math.sqrt(sum / samples.length);
+    const now = Date.now();
+    const voiceDetected = rms > 0.025;
 
-  if (recognition) recognition.stop();
-  speechSynthesis.cancel();
+    if (!isBusy) {
+      if (!recorder && voiceDetected) {
+        startRecorder();
+      } else if (recorder) {
+        if (voiceDetected) silenceStartedAt = 0;
+        else if (!silenceStartedAt) silenceStartedAt = now;
 
-  statusBox.textContent = "Conversation band ho gayi.";
-  updateButtons();
-};
+        const silentLongEnough = silenceStartedAt && now - silenceStartedAt > 1100;
+        const maxClip = now - speechStartedAt > 18000;
+        if (silentLongEnough || maxClip) {
+          if (recorder && recorder.state === "recording") recorder.stop();
+        }
+      }
+    }
+    rafId = requestAnimationFrame(monitorAudio);
+  }
 
+  async function startListening() {
+    if (listening) return;
+    try {
+      setStatus("Microphone permission maang rahi hoon...");
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+      });
+      audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      await audioContext.resume();
+      analyser = audioContext.createAnalyser();
+      analyser.fftSize = 2048;
+      source = audioContext.createMediaStreamSource(stream);
+      source.connect(analyser);
+
+      listening = true;
+      sessionActive = false;
+      history = [];
+      startBtn.disabled = true;
+      stopBtn.disabled = false;
+      setStatus("Microphone on hai. “Beta” bolkar conversation shuru karein.");
+      monitorAudio();
+    } catch (error) {
+      console.error(error);
+      setStatus("Microphone access nahi mila. Browser permission aur laptop mic settings check karein.");
+    }
+  }
+
+  function stopListening() {
+    listening = false;
+    sessionActive = false;
+    isBusy = false;
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = null;
+    if (recorder && recorder.state === "recording") {
+      recorder.onstop = null;
+      recorder.stop();
+    }
+    recorder = null;
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio = null;
+    }
+    if (stream) stream.getTracks().forEach(track => track.stop());
+    if (audioContext && audioContext.state !== "closed") audioContext.close();
+    stream = audioContext = analyser = source = null;
+    startBtn.disabled = false;
+    stopBtn.disabled = true;
+    setStatus("Microphone band hai. Dobara shuru karne ke liye Start Voice Demo dabayein.");
+  }
+
+  startBtn.addEventListener("click", startListening);
+  stopBtn.addEventListener("click", stopListening);
+  window.addEventListener("pagehide", stopListening);
+})();
 </script>
 </body>
 </html>
